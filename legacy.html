@@ -1,0 +1,637 @@
+<!doctype html>
+<!-- Legacy: original vanilla HTML/JS version (pre-React conversion) -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Telugu → Hindi Voice Translator</title>
+    <meta name="description" content="Speak Telugu and get an instant Hindi translation in your browser." />
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel-2: rgba(255, 255, 255, 0.09);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.65);
+        --border: rgba(255, 255, 255, 0.14);
+        --brand: #7c5cff;
+        --brand-2: #2dd4bf;
+        --danger: #fb7185;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        --radius: 14px;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji",
+          "Segoe UI Emoji";
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        color: var(--text);
+        min-height: 100vh;
+        background: radial-gradient(1100px 650px at 10% 10%, rgba(124, 92, 255, 0.28), transparent 60%),
+          radial-gradient(900px 700px at 95% 25%, rgba(45, 212, 191, 0.22), transparent 55%),
+          radial-gradient(1200px 900px at 45% 115%, rgba(251, 113, 133, 0.14), transparent 50%), var(--bg);
+      }
+
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+      }
+
+      header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+
+      .title h1 {
+        font-size: clamp(22px, 3.2vw, 34px);
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+
+      .title p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        line-height: 1.45;
+        max-width: 72ch;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        box-shadow: var(--shadow);
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .pill .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.35);
+      }
+
+      .pill[data-state="listening"] .dot {
+        background: #22c55e;
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.14);
+      }
+
+      .pill[data-state="error"] .dot {
+        background: var(--danger);
+        box-shadow: 0 0 0 6px rgba(251, 113, 133, 0.12);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      @media (min-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.04));
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .card header {
+        margin: 0;
+        padding: 14px 14px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .card header h2 {
+        font-size: 14px;
+        margin: 0;
+        color: rgba(255, 255, 255, 0.86);
+        font-family: var(--mono);
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .card header .hint {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .card .body {
+        padding: 12px 14px 14px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 240px;
+        resize: vertical;
+        padding: 12px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(0, 0, 0, 0.28);
+        color: rgba(255, 255, 255, 0.92);
+        outline: none;
+        line-height: 1.55;
+        font-size: 15px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+      }
+
+      textarea::placeholder {
+        color: rgba(255, 255, 255, 0.45);
+      }
+
+      .controls {
+        margin-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .controls .left,
+      .controls .right {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      button {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.92);
+        padding: 10px 12px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      button:active {
+        transform: translateY(0px);
+      }
+
+      button.primary {
+        background: linear-gradient(135deg, rgba(124, 92, 255, 0.95), rgba(45, 212, 191, 0.85));
+        border-color: rgba(124, 92, 255, 0.55);
+        color: #0b1220;
+      }
+
+      button.primary:hover {
+        background: linear-gradient(135deg, rgba(124, 92, 255, 0.98), rgba(45, 212, 191, 0.92));
+      }
+
+      button.danger {
+        border-color: rgba(251, 113, 133, 0.4);
+        background: rgba(251, 113, 133, 0.12);
+      }
+
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      select,
+      input[type="checkbox"] {
+        accent-color: var(--brand-2);
+      }
+
+      select {
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(0, 0, 0, 0.25);
+        color: rgba(255, 255, 255, 0.92);
+        padding: 10px 12px;
+        outline: none;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .label {
+        color: var(--muted);
+        font-size: 12px;
+        font-family: var(--mono);
+      }
+
+      .status {
+        margin-top: 14px;
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.035);
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.5;
+      }
+
+      .status strong {
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .kbd {
+        font-family: var(--mono);
+        font-size: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        padding: 2px 6px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.84);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="title">
+          <h1>Telugu → Hindi Voice Translator</h1>
+          <p>
+            Click <strong>Start Listening</strong>, speak in Telugu, and the page will transcribe + translate to Hindi.
+            Works best in Chrome/Edge on desktop. Microphone access requires <span class="kbd">https</span> (or
+            <span class="kbd">http://localhost</span>).
+          </p>
+        </div>
+        <div class="pill" id="pill" data-state="idle" title="Speech recognition status">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="pillText">idle</span>
+        </div>
+      </header>
+
+      <div class="grid">
+        <section class="card" aria-label="Telugu transcription">
+          <header>
+            <h2>Telugu (speech → text)</h2>
+            <span class="hint">You can edit this text manually too.</span>
+          </header>
+          <div class="body">
+            <textarea
+              id="teluguText"
+              placeholder="Your Telugu transcript will appear here…"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+            ></textarea>
+            <div class="controls">
+              <div class="left">
+                <button class="primary" id="startBtn" type="button">Start Listening</button>
+                <button id="stopBtn" type="button" disabled>Stop</button>
+                <button class="danger" id="clearBtn" type="button">Clear</button>
+              </div>
+              <div class="right row">
+                <span class="label">Speech language</span>
+                <select id="speechLang" aria-label="Speech language">
+                  <option value="te-IN" selected>Telugu (te-IN)</option>
+                  <option value="te">Telugu (te)</option>
+                  <option value="en-IN">English (en-IN)</option>
+                  <option value="hi-IN">Hindi (hi-IN)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Hindi translation">
+          <header>
+            <h2>Hindi (translation)</h2>
+            <span class="hint">Auto-translates final speech chunks.</span>
+          </header>
+          <div class="body">
+            <textarea
+              id="hindiText"
+              placeholder="Hindi translation will appear here…"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              readonly
+            ></textarea>
+            <div class="controls">
+              <div class="left">
+                <button id="translateBtn" type="button">Translate Now</button>
+                <button id="copyHindiBtn" type="button">Copy Hindi</button>
+              </div>
+              <div class="right row">
+                <label class="row" style="gap: 8px">
+                  <input id="autoTranslate" type="checkbox" checked />
+                  <span class="label">Auto translate</span>
+                </label>
+                <span class="label">Provider</span>
+                <select id="provider" aria-label="Translation provider">
+                  <option value="google" selected>Google (no key)</option>
+                  <option value="mymemory">MyMemory (no key)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite">
+        <strong>Status:</strong> Ready. Press <span class="kbd">Start Listening</span>.
+        <div class="small" style="margin-top: 8px">
+          Tip: if speech recognition shows Roman letters or wrong words, change <span class="kbd">Speech language</span>
+          to <span class="kbd">te-IN</span> and try again.
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      const pill = $("pill");
+      const pillText = $("pillText");
+      const status = $("status");
+
+      const teluguText = $("teluguText");
+      const hindiText = $("hindiText");
+
+      const startBtn = $("startBtn");
+      const stopBtn = $("stopBtn");
+      const clearBtn = $("clearBtn");
+      const translateBtn = $("translateBtn");
+      const copyHindiBtn = $("copyHindiBtn");
+
+      const speechLang = $("speechLang");
+      const provider = $("provider");
+      const autoTranslate = $("autoTranslate");
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      let recognition = null;
+      let isListening = false;
+      let finalTelugu = "";
+      let finalHindi = "";
+      let lastFinalChunk = "";
+      let lastFinalChunkAtMs = 0;
+      let translationQueue = Promise.resolve();
+
+      function setPill(state, text) {
+        pill.dataset.state = state;
+        pillText.textContent = text;
+      }
+
+      function setStatus(message, level = "info") {
+        status.innerHTML = `<strong>Status:</strong> ${message}`;
+      }
+
+      function ensureRecognition() {
+        if (!SpeechRecognition) return null;
+        if (recognition) return recognition;
+
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          isListening = true;
+          startBtn.disabled = true;
+          stopBtn.disabled = false;
+          setPill("listening", "listening");
+          setStatus("Listening… Speak in Telugu.");
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          startBtn.disabled = false;
+          stopBtn.disabled = true;
+          setPill("idle", "idle");
+          setStatus("Stopped.");
+        };
+
+        recognition.onerror = (event) => {
+          const details = event && event.error ? String(event.error) : "unknown";
+          isListening = false;
+          startBtn.disabled = false;
+          stopBtn.disabled = true;
+          setPill("error", "error");
+          setStatus(
+            `Speech recognition error: <span class="kbd">${details}</span>. Try Chrome/Edge and allow microphone permission.`,
+            "error",
+          );
+        };
+
+        recognition.onresult = async (event) => {
+          let interim = "";
+          let finalChunk = "";
+
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const result = event.results[i];
+            const transcript = (result[0] && result[0].transcript ? result[0].transcript : "").trim();
+            if (!transcript) continue;
+            if (result.isFinal) finalChunk += transcript + " ";
+            else interim += transcript + " ";
+          }
+
+          if (finalChunk) {
+            finalChunk = finalChunk.trim();
+            const now = Date.now();
+            const looksLikeDuplicate = finalChunk === lastFinalChunk && now - lastFinalChunkAtMs < 1200;
+            if (!looksLikeDuplicate) {
+              lastFinalChunk = finalChunk;
+              lastFinalChunkAtMs = now;
+
+              finalTelugu = (finalTelugu + " " + finalChunk).trim();
+              teluguText.value = finalTelugu;
+
+              if (autoTranslate.checked) {
+                // Ensure translations append in order.
+                translationQueue = translationQueue
+                  .then(async () => {
+                    const translated = await translateText(finalChunk, "te", "hi");
+                    finalHindi = (finalHindi + " " + translated).trim();
+                    hindiText.value = finalHindi;
+                  })
+                  .catch((err) => {
+                    const message = err && err.message ? err.message : String(err);
+                    setStatus(
+                      `Translation failed: <span class="kbd">${escapeHtml(message)}</span>. You can still click <span class="kbd">Translate Now</span>.`,
+                      "error",
+                    );
+                  });
+              }
+            }
+          }
+
+          // Show interim in the Telugu textarea without permanently appending it.
+          if (interim) {
+            const combined = (finalTelugu + " " + interim.trim()).trim();
+            teluguText.value = combined;
+          }
+        };
+
+        return recognition;
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      async function translateViaGoogle(text, sourceLang, targetLang) {
+        const url =
+          "https://translate.googleapis.com/translate_a/single" +
+          `?client=gtx&sl=${encodeURIComponent(sourceLang)}&tl=${encodeURIComponent(targetLang)}` +
+          `&dt=t&q=${encodeURIComponent(text)}`;
+
+        const res = await fetch(url, { method: "GET" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data) || !Array.isArray(data[0])) throw new Error("Unexpected response");
+        return data[0].map((part) => (Array.isArray(part) ? part[0] : "")).join("");
+      }
+
+      async function translateViaMyMemory(text, sourceLang, targetLang) {
+        const url =
+          "https://api.mymemory.translated.net/get" +
+          `?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(sourceLang)}|${encodeURIComponent(targetLang)}`;
+        const res = await fetch(url, { method: "GET" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const translated = data && data.responseData && data.responseData.translatedText ? data.responseData.translatedText : "";
+        if (!translated) throw new Error("Unexpected response");
+        return translated;
+      }
+
+      async function translateText(text, sourceLang, targetLang) {
+        const trimmed = String(text || "").trim();
+        if (!trimmed) return "";
+
+        const chosen = provider.value;
+        if (chosen === "mymemory") return translateViaMyMemory(trimmed, sourceLang, targetLang);
+        return translateViaGoogle(trimmed, sourceLang, targetLang);
+      }
+
+      startBtn.addEventListener("click", () => {
+        const rec = ensureRecognition();
+        if (!rec) {
+          setPill("error", "unsupported");
+          setStatus(
+            `Your browser does not support the Web Speech API. Try <span class="kbd">Chrome</span> or <span class="kbd">Edge</span>.`,
+            "error",
+          );
+          return;
+        }
+
+        if (isListening) return;
+        setPill("idle", "starting");
+        rec.lang = speechLang.value;
+
+        try {
+          rec.start();
+        } catch (err) {
+          const message = err && err.message ? err.message : String(err);
+          setStatus(`Could not start: <span class="kbd">${escapeHtml(message)}</span>`, "error");
+        }
+      });
+
+      stopBtn.addEventListener("click", () => {
+        if (!recognition) return;
+        try {
+          recognition.stop();
+        } catch {}
+      });
+
+      clearBtn.addEventListener("click", () => {
+        finalTelugu = "";
+        finalHindi = "";
+        lastFinalChunk = "";
+        lastFinalChunkAtMs = 0;
+        translationQueue = Promise.resolve();
+        teluguText.value = "";
+        hindiText.value = "";
+        setPill(isListening ? "listening" : "idle", isListening ? "listening" : "idle");
+        setStatus("Cleared. Ready.");
+      });
+
+      translateBtn.addEventListener("click", async () => {
+        const source = teluguText.value.trim();
+        if (!source) {
+          setStatus("Nothing to translate yet.");
+          return;
+        }
+        setStatus("Translating…");
+        try {
+          const translated = await translateText(source, "te", "hi");
+          hindiText.value = translated;
+          finalHindi = translated;
+          setStatus("Translated.");
+          setPill(isListening ? "listening" : "idle", isListening ? "listening" : "idle");
+        } catch (err) {
+          const message = err && err.message ? err.message : String(err);
+          setStatus(`Translation failed: <span class="kbd">${escapeHtml(message)}</span>`, "error");
+        }
+      });
+
+      copyHindiBtn.addEventListener("click", async () => {
+        const text = hindiText.value;
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus("Copied Hindi translation to clipboard.");
+        } catch {
+          // Fallback for non-secure contexts.
+          hindiText.focus();
+          hindiText.select();
+          document.execCommand("copy");
+          setStatus("Copied Hindi translation.");
+        }
+      });
+
+      // Useful defaults on load.
+      if (!SpeechRecognition) {
+        setPill("error", "unsupported");
+        setStatus(
+          `Speech recognition is not available in this browser. Try <span class="kbd">Chrome</span> or <span class="kbd">Edge</span>.`,
+          "error",
+        );
+        startBtn.disabled = true;
+      }
+    </script>
+  </body>
+</html>

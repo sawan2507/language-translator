@@ -1,0 +1,94 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.11.0
+2 info using node@v24.14.1
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:C:\laragon\www\telugu-hindi-translator\.npmrc
+5 silly config load:file:C:\Users\t5nrk\.npmrc
+6 silly config load:file:C:\Users\t5nrk\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm install
+8 verbose argv "install" "--offline" "false" "--cache" ".\\.npm-cache" "--no-audit" "--no-fund" "--loglevel" "error"
+9 verbose logfile logs-max:10 dir:C:\laragon\www\telugu-hindi-translator\.npm-cache\_logs\2026-04-23T10_18_22_101Z-
+10 verbose logfile C:\laragon\www\telugu-hindi-translator\.npm-cache\_logs\2026-04-23T10_18_22_101Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+13 silly idealTree buildDeps
+14 silly fetch manifest react@latest
+15 silly packumentCache full:https://registry.npmjs.org/react cache-miss
+16 http fetch GET https://registry.npmjs.org/react attempt 1 failed with ECONNREFUSED
+17 http fetch GET https://registry.npmjs.org/react attempt 2 failed with ECONNREFUSED
+18 http fetch GET https://registry.npmjs.org/react attempt 3 failed with ECONNREFUSED
+19 silly fetch manifest react-dom@latest
+20 silly packumentCache full:https://registry.npmjs.org/react-dom cache-miss
+21 http fetch GET https://registry.npmjs.org/react-dom attempt 1 failed with ECONNREFUSED
+22 http fetch GET https://registry.npmjs.org/react-dom attempt 2 failed with ECONNREFUSED
+23 http fetch GET https://registry.npmjs.org/react-dom attempt 3 failed with ECONNREFUSED
+24 silly fetch manifest @types/react@latest
+25 silly packumentCache full:https://registry.npmjs.org/@types%2freact cache-miss
+26 http fetch GET https://registry.npmjs.org/@types%2freact attempt 1 failed with ECONNREFUSED
+27 http fetch GET https://registry.npmjs.org/@types%2freact attempt 2 failed with ECONNREFUSED
+28 http fetch GET https://registry.npmjs.org/@types%2freact attempt 3 failed with ECONNREFUSED
+29 silly fetch manifest @types/react-dom@latest
+30 silly packumentCache full:https://registry.npmjs.org/@types%2freact-dom cache-miss
+31 http fetch GET https://registry.npmjs.org/@types%2freact-dom attempt 1 failed with ECONNREFUSED
+32 http fetch GET https://registry.npmjs.org/@types%2freact-dom attempt 2 failed with ECONNREFUSED
+33 http fetch GET https://registry.npmjs.org/@types%2freact-dom attempt 3 failed with ECONNREFUSED
+34 silly fetch manifest @vitejs/plugin-react@latest
+35 silly packumentCache full:https://registry.npmjs.org/@vitejs%2fplugin-react cache-miss
+36 http fetch GET https://registry.npmjs.org/@vitejs%2fplugin-react attempt 1 failed with ECONNREFUSED
+37 http fetch GET https://registry.npmjs.org/@vitejs%2fplugin-react attempt 2 failed with ECONNREFUSED
+38 http fetch GET https://registry.npmjs.org/@vitejs%2fplugin-react attempt 3 failed with ECONNREFUSED
+39 silly fetch manifest typescript@latest
+40 silly packumentCache full:https://registry.npmjs.org/typescript cache-miss
+41 http fetch GET https://registry.npmjs.org/typescript attempt 1 failed with ECONNREFUSED
+42 http fetch GET https://registry.npmjs.org/typescript attempt 2 failed with ECONNREFUSED
+43 http fetch GET https://registry.npmjs.org/typescript attempt 3 failed with ECONNREFUSED
+44 silly fetch manifest vite@latest
+45 silly packumentCache full:https://registry.npmjs.org/vite cache-miss
+46 http fetch GET https://registry.npmjs.org/vite attempt 1 failed with ECONNREFUSED
+47 http fetch GET https://registry.npmjs.org/vite attempt 2 failed with ECONNREFUSED
+48 http fetch GET https://registry.npmjs.org/vite attempt 3 failed with ECONNREFUSED
+49 silly placeDep ROOT @types/react@ OK for: telugu-hindi-translator@0.0.0 want: latest
+50 silly placeDep ROOT @types/react-dom@ OK for: telugu-hindi-translator@0.0.0 want: latest
+51 silly placeDep ROOT @vitejs/plugin-react@ OK for: telugu-hindi-translator@0.0.0 want: latest
+52 silly placeDep ROOT react@ OK for: telugu-hindi-translator@0.0.0 want: latest
+53 silly placeDep ROOT react-dom@ OK for: telugu-hindi-translator@0.0.0 want: latest
+54 silly placeDep ROOT typescript@ OK for: telugu-hindi-translator@0.0.0 want: latest
+55 silly placeDep ROOT vite@ OK for: telugu-hindi-translator@0.0.0 want: latest
+56 verbose type system
+57 verbose stack FetchError: request to https://registry.npmjs.org/@types%2freact failed, reason: connect ECONNREFUSED 127.0.0.1:9
+57 verbose stack     at ClientRequest.<anonymous> (C:\Program Files\nodejs\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+57 verbose stack     at ClientRequest.emit (node:events:508:28)
+57 verbose stack     at emitErrorEvent (node:_http_client:108:11)
+57 verbose stack     at _destroy (node:_http_client:963:9)
+57 verbose stack     at onSocketNT (node:_http_client:983:5)
+57 verbose stack     at process.processTicksAndRejections (node:internal/process/task_queues:91:21)
+58 error code ECONNREFUSED
+59 error syscall connect
+60 error errno ECONNREFUSED
+61 error FetchError: request to https://registry.npmjs.org/@types%2freact failed, reason: connect ECONNREFUSED 127.0.0.1:9
+61 error     at ClientRequest.<anonymous> (C:\Program Files\nodejs\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+61 error     at ClientRequest.emit (node:events:508:28)
+61 error     at emitErrorEvent (node:_http_client:108:11)
+61 error     at _destroy (node:_http_client:963:9)
+61 error     at onSocketNT (node:_http_client:983:5)
+61 error     at process.processTicksAndRejections (node:internal/process/task_queues:91:21) {
+61 error   code: 'ECONNREFUSED',
+61 error   errno: 'ECONNREFUSED',
+61 error   syscall: 'connect',
+61 error   address: '127.0.0.1',
+61 error   port: 9,
+61 error   type: 'system',
+61 error   requiredBy: '.'
+61 error }
+62 error
+62 error If you are behind a proxy, please make sure that the
+62 error 'proxy' config is set properly.  See: 'npm help config'
+63 silly unfinished npm timer reify 1776939503713
+64 silly unfinished npm timer reify:loadTrees 1776939503716
+65 verbose cwd C:\laragon\www\telugu-hindi-translator
+66 verbose os Windows_NT 10.0.26200
+67 verbose node v24.14.1
+68 verbose npm  v11.11.0
+69 verbose exit 1
+70 verbose code 1
+71 error A complete log of this run can be found in: C:\laragon\www\telugu-hindi-translator\.npm-cache\_logs\2026-04-23T10_18_22_101Z-debug-0.log
